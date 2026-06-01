@@ -3,11 +3,12 @@ import { CheckCircle, Circle, Loader } from "lucide-react";
 const STEPS = [
   { key: "uploaded",           label: "Uploaded" },
   { key: "extracting_audio",   label: "Extracting audio" },
+  { key: "transcribing",       label: "Transcribing" },
+  { key: "counting_tokens",    label: "Counting tokens" },
+  { key: "summarizing",        label: "Summarizing" },
   { key: "extracting_frames",  label: "Extracting frames" },
   { key: "running_ocr",        label: "Running OCR" },
   { key: "captioning_frames",  label: "Captioning frames" },
-  { key: "transcribing",       label: "Transcribing" },
-  { key: "summarizing",        label: "Summarizing" },
   { key: "chunking",           label: "Chunking" },
   { key: "embedding",          label: "Embedding" },
   { key: "ready",              label: "Ready" },
@@ -21,14 +22,20 @@ function fmtDuration(ms) {
   return `${Math.floor(s / 60)}m ${s % 60}s`;
 }
 
+const TERMINAL_ERROR = new Set(["failed", "interrupted"]);
+
 export default function StatusTimeline({ currentStatus, stepTimings }) {
-  const currentIdx = ORDER.indexOf(currentStatus);
+  const isError = TERMINAL_ERROR.has(currentStatus);
+  const currentIdx = isError ? -1 : ORDER.indexOf(currentStatus);
 
   return (
     <ol className="space-y-2">
       {STEPS.map((step, i) => {
-        const done = i < currentIdx || currentStatus === "ready";
-        const active = i === currentIdx && currentStatus !== "ready";
+        // In error states, mark a step done only if we have recorded timing for it
+        const done = isError
+          ? Boolean(stepTimings?.[step.key])
+          : i < currentIdx || currentStatus === "ready";
+        const active = !isError && i === currentIdx && currentStatus !== "ready";
         const duration = stepTimings?.[step.key];
 
         return (

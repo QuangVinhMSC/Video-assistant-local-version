@@ -1,10 +1,18 @@
 import json
+import logging
 from pathlib import Path
 
-from services.transcriber import count_tokens
+log = logging.getLogger(__name__)
 
-CHUNK_SIZE = 750
-OVERLAP = 125
+CHUNK_SIZE = 750   # target tokens per chunk
+OVERLAP = 125      # overlap tokens between consecutive chunks
+
+
+def _approx_tokens(text: str) -> int:
+    """Approximate token count using 1 token ≈ 4 characters.
+    Chunking only needs relative sizes, not exact counts, so this is sufficient
+    and avoids any tiktoken dependency inside the chunker."""
+    return max(1, len(text) // 4)
 
 
 def chunk_transcript(transcript_path: str) -> list[dict]:
@@ -14,6 +22,7 @@ def chunk_transcript(transcript_path: str) -> list[dict]:
     Raises RuntimeError if no chunks are produced.
     """
     segments = json.loads(Path(transcript_path).read_text(encoding="utf-8"))
+    log.info("Chunking %d segments (CHUNK_SIZE=%d OVERLAP=%d)", len(segments), CHUNK_SIZE, OVERLAP)
 
     chunks = []
     buffer: list[dict] = []
@@ -21,8 +30,9 @@ def chunk_transcript(transcript_path: str) -> list[dict]:
     chunk_index = 0
 
     for seg in segments:
+        seg_tokens = _approx_tokens(seg["text"])
         buffer.append(seg)
-        buffer_tokens += count_tokens(seg["text"])
+        buffer_tokens += seg_tokens
 
         if buffer_tokens >= CHUNK_SIZE:
             chunks.append({
@@ -36,7 +46,7 @@ def chunk_transcript(transcript_path: str) -> list[dict]:
 
             # slide forward: drop leading segments until buffer is within overlap budget
             while buffer_tokens > OVERLAP and buffer:
-                buffer_tokens -= count_tokens(buffer[0]["text"])
+                buffer_tokens -= _approx_tokens(buffer[0]["text"])
                 buffer.pop(0)
 
     # flush remaining segments as a final chunk
@@ -52,6 +62,7 @@ def chunk_transcript(transcript_path: str) -> list[dict]:
     if not chunks:
         raise RuntimeError("Transcript produced no chunks")
 
+    log.info("Chunking done: %d chunks produced", len(chunks))
     return chunks
 
 

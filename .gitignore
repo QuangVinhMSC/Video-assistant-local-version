@@ -1,5 +1,13 @@
 .env
+data/
 temp_jobs/
 __pycache__/
 *.pyc
 .pytest_cache/
+bin/
+frontend_dist/
+venv_build/
+tiktoken_cache/
+dist/
+build/
+*.spec.bak

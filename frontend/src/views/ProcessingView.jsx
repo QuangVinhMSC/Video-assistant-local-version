@@ -6,12 +6,13 @@ import { getStatus } from "../api";
 
 const PROGRESS = {
   uploaded: 5,
-  extracting_audio: 20,
-  extracting_frames: 30,
-  running_ocr: 34,
-  captioning_frames: 36,
-  transcribing: 40,
-  summarizing: 60,
+  extracting_audio: 15,
+  transcribing: 30,
+  counting_tokens: 46,
+  summarizing: 48,
+  extracting_frames: 62,
+  running_ocr: 66,
+  captioning_frames: 68,
   chunking: 75,
   embedding: 90,
   ready: 100,
@@ -54,6 +55,9 @@ export default function ProcessingView({ jobId, onReady }) {
         } else if (data.status === "failed") {
           stop();
           setError(data.error ?? "Processing failed at step: " + data.step);
+        } else if (data.status === "interrupted") {
+          stop();
+          setError("Processing was interrupted (the app was closed mid-run). Please upload the video again.");
         }
       } catch (err) {
         setError(err.message ?? "Could not reach server.");

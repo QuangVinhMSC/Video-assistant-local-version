@@ -24,6 +24,9 @@ def ask(request: Request, job_id: str, body: AskRequest, x_openai_key: str = Hea
     import os
     openai_key = x_openai_key or os.environ.get("OPENAI_API_KEY") or ""
     if not openai_key:
+        from services.config_store import get_openai_key
+        openai_key = get_openai_key() or ""
+    if not openai_key:
         raise HTTPException(status_code=400, detail="OpenAI API key is required")
 
     try:

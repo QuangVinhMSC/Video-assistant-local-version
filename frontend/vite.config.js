@@ -4,6 +4,10 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    outDir: "../frontend_dist",
+    emptyOutDir: true,
+  },
   server: {
     proxy: {
       '/upload': 'http://localhost:8080',

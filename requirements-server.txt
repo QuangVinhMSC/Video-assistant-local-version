@@ -1,0 +1,3 @@
+# Additional dependencies for server/cloud deployment (extends requirements.txt)
+redis
+rq

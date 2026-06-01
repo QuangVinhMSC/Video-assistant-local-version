@@ -11,11 +11,13 @@ class JobStatus(str, Enum):
     running_ocr = "running_ocr"
     captioning_frames = "captioning_frames"
     transcribing = "transcribing"
+    counting_tokens = "counting_tokens"
     summarizing = "summarizing"
     chunking = "chunking"
     embedding = "embedding"
     ready = "ready"
     failed = "failed"
+    interrupted = "interrupted"
 
 
 class JobState(SQLModel, table=True):
@@ -44,6 +46,8 @@ class JobState(SQLModel, table=True):
     topic_confidence: Optional[str] = None
     # OpenAI key supplied by the user at upload time
     openai_api_key: Optional[str] = None
+    # Pipeline options (set at upload time)
+    extract_video: bool = True
     # Model config (set at upload time)
     model_summarize: str = "gpt-5.5"
     model_topic: str = "gpt-4o-mini"

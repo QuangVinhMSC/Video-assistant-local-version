@@ -7,7 +7,6 @@ export default function OpenAIKeyGate({ onSave }) {
   function handleSubmit(e) {
     e.preventDefault();
     if (!key.trim()) return;
-    localStorage.setItem("openai_key", key.trim());
     onSave(key.trim());
   }
 
@@ -19,7 +18,8 @@ export default function OpenAIKeyGate({ onSave }) {
           <h2 className="text-lg font-semibold text-gray-900">OpenAI API Key</h2>
         </div>
         <p className="text-sm text-gray-500 mb-6">
-          Your key is stored only in this browser and sent directly to the backend. It is never persisted on a server.
+          Your key is saved to your local app data folder and is never sent to any external server.
+          OpenAI API usage is billed directly to your own account.
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <input

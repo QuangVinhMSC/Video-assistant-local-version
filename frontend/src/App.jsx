@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ApiKeyGate from "./components/ApiKeyGate";
 import OpenAIKeyGate from "./components/OpenAIKeyGate";
 import UploadView from "./views/UploadView";
 import ProcessingView from "./views/ProcessingView";
 import ChatView from "./views/ChatView";
+import { getConfig, saveOpenAIKey } from "./api";
 
 export const MODELS = ["gpt-4o-mini", "gpt-4o", "gpt-5.5"];
 
 export default function App() {
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem("api_key"));
-  const [openaiKey, setOpenaiKey] = useState(() => localStorage.getItem("openai_key"));
+  const [config, setConfig] = useState(null); // null = still loading
+  const [apiKey, setApiKey] = useState(() => localStorage.getItem("api_key") ?? "");
+  const [openaiKey, setOpenaiKey] = useState(() => localStorage.getItem("openai_key") ?? "");
   const [view, setView] = useState("upload");
   const [jobId, setJobId] = useState(null);
   const [jobData, setJobData] = useState(null);
@@ -20,6 +22,32 @@ export default function App() {
     frame_reconcile: "gpt-4o-mini",
   });
   const [qaModel, setQaModel] = useState("gpt-4o-mini");
+
+  useEffect(() => {
+    getConfig()
+      .then((cfg) => {
+        setConfig(cfg);
+        // Local installs don't require a backend API key — auto-satisfy the gate
+        if (!cfg.requires_api_key && !apiKey) {
+          const local = "local";
+          localStorage.setItem("api_key", local);
+          setApiKey(local);
+        }
+      })
+      .catch(() => {
+        setConfig({ requires_api_key: false, openai_key_saved: false });
+      });
+  }, []);
+
+  async function handleSaveOpenAIKey(key) {
+    localStorage.setItem("openai_key", key);
+    setOpenaiKey(key);
+    try {
+      await saveOpenAIKey(key);
+    } catch (_) {
+      // Don't block the user if backend persistence fails
+    }
+  }
 
   function handleUploaded(id) {
     setJobId(id);
@@ -37,10 +65,15 @@ export default function App() {
     setView("upload");
   }
 
+  // Wait for config before rendering any gate or view
+  if (config === null) return <div className="min-h-screen bg-gray-50" />;
+
+  const openAIKeyReady = openaiKey || config.openai_key_saved;
+
   return (
     <>
       {!apiKey && <ApiKeyGate onSave={setApiKey} />}
-      {apiKey && !openaiKey && <OpenAIKeyGate onSave={setOpenaiKey} />}
+      {apiKey && !openAIKeyReady && <OpenAIKeyGate onSave={handleSaveOpenAIKey} />}
       {view === "upload" && (
         <UploadView
           onUploaded={handleUploaded}

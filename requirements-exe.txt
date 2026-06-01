@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+python-dotenv
+tiktoken
+openai
+numpy
+duckduckgo-search
+sqlmodel
+faiss-cpu
+slowapi
+Pillow

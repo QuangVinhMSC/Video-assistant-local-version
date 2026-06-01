@@ -3,8 +3,6 @@ import { UploadCloud, FileVideo, X } from "lucide-react";
 
 const ACCEPTED_TYPES = ["video/mp4", "video/x-matroska", "video/quicktime", "video/webm", "video/x-msvideo"];
 const ACCEPTED_EXT = [".mp4", ".mkv", ".mov", ".webm", ".avi"];
-const MAX_BYTES = 500 * 1024 * 1024;
-
 function formatBytes(bytes) {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -19,10 +17,6 @@ export default function DropZone({ onFile, onError }) {
     const ext = f.name.toLowerCase().slice(f.name.lastIndexOf("."));
     if (!ACCEPTED_TYPES.includes(f.type) && !ACCEPTED_EXT.includes(ext)) {
       onError("Unsupported file type. Use MP4, MKV, MOV, WEBM, or AVI.");
-      return false;
-    }
-    if (f.size > MAX_BYTES) {
-      onError(`File too large (${formatBytes(f.size)}). Maximum is 500 MB.`);
       return false;
     }
     return true;
@@ -87,7 +81,7 @@ export default function DropZone({ onFile, onError }) {
             <p className="text-sm font-medium text-gray-700">
               Drag & drop your video here, or <span className="text-violet-600">browse</span>
             </p>
-            <p className="text-xs text-gray-400 mt-1">MP4 · MKV · MOV · WEBM · AVI · Max 500 MB</p>
+            <p className="text-xs text-gray-400 mt-1">MP4 · MKV · MOV · WEBM · AVI</p>
           </div>
         </div>
       )}

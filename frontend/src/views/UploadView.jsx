@@ -7,8 +7,8 @@ import { MODELS } from "../App";
 const PIPELINE_STEPS = [
   { key: "summarize", label: "Summarize" },
   { key: "topic", label: "Topic extraction" },
-  { key: "frame_caption", label: "Frame captioning" },
-  { key: "frame_reconcile", label: "Frame reconciliation" },
+  { key: "frame_caption", label: "Frame captioning", videoOnly: true },
+  { key: "frame_reconcile", label: "Frame reconciliation", videoOnly: true },
 ];
 
 export default function UploadView({ onUploaded, pipelineModels, setPipelineModels }) {
@@ -16,6 +16,7 @@ export default function UploadView({ onUploaded, pipelineModels, setPipelineMode
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [extractVideo, setExtractVideo] = useState(true);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -23,7 +24,7 @@ export default function UploadView({ onUploaded, pipelineModels, setPipelineMode
     setUploading(true);
     setError(null);
     try {
-      const data = await uploadVideo(file, pipelineModels);
+      const data = await uploadVideo(file, pipelineModels, extractVideo);
       onUploaded(data.job_id);
     } catch (err) {
       setError(err.message ?? "Upload failed. Please try again.");
@@ -57,7 +58,16 @@ export default function UploadView({ onUploaded, pipelineModels, setPipelineMode
             </button>
             {showAdvanced && (
               <div className="border-t border-gray-200 px-4 py-3 space-y-3 bg-gray-50">
-                {PIPELINE_STEPS.map(({ key, label }) => (
+                <div className="flex items-center justify-between gap-4">
+                  <label className="text-xs text-gray-600 w-40">Extract video frames</label>
+                  <input
+                    type="checkbox"
+                    checked={extractVideo}
+                    onChange={(e) => setExtractVideo(e.target.checked)}
+                    className="h-4 w-4 accent-violet-600"
+                  />
+                </div>
+                {PIPELINE_STEPS.filter(({ videoOnly }) => !videoOnly || extractVideo).map(({ key, label }) => (
                   <div key={key} className="flex items-center justify-between gap-4">
                     <label className="text-xs text-gray-600 w-40">{label}</label>
                     <select
